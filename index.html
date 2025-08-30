@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>কম্পিউটার</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #4caf50;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+    }
+
+    .options button:hover {
+      background-color: #388e3c;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+    }
+
+    .single-question {
+      margin-bottom: 30px;
+      padding-bottom: 40px;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .wrong {
+      background-color: #f44336 !important;
+    }
+
+    .answered-mark {
+      color: #00796b;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>কম্পিউটার</h2>
+    <div id="timer">সময়: ৩০:০০</div>
+    <div id="questionText"></div>
+    <div id="optionsBox"></div>
+    <button id="nextBtn">পরবর্তী পেইজ</button>
+    <button id="submitBtn">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quiz =[
+{"q": "Hall mark means?", "o": ["purity", "weight", "price", "color"], "a": "purity"},
+{"q": "Hair breadth escape refers to?", "o": ["narrow escape", "broad escape", "delayed escape", "impossible escape"], "a": "narrow escape"},
+{"q": "Hang in the balance means?", "o": ["undecided", "secured", "certain", "irrelevant"], "a": "undecided"},
+{"q": "Hard and fast means?", "o": ["rigid", "soft", "flexible", "easy"], "a": "rigid"},
+{"q": "Hard nut to crack refers to?", "o": ["a difficult problem", "an easy task", "a tasty treat", "a strong man"], "a": "a difficult problem"},
+{"q": "Harps on the same strings means?", "o": ["repeat tediously", "play music", "ignore", "rest"], "a": "repeat tediously"},
+{"q": "Haul over the coals means?", "o": ["criticize", "praise", "ignore", "help"], "a": "criticize"},
+{"q": "Heart and soul means?", "o": ["completely", "halfheartedly", "briefly", "hesitantly"], "a": "completely"},
+{"q": "Heart to heart means?", "o": ["candid", "secretive", "brief", "hostile"], "a": "candid"},
+{"q": "Hit below the belt means?", "o": ["give a foul blow", "score a point", "cheat successfully", "win easily"], "a": "give a foul blow"},
+{"q": "High and mighty means?", "o": ["haughty and proud", "humble", "modest", "friendly"], "a": "haughty and proud"},
+{"q": "Hit the nails on the head means?", "o": ["describe exactly right", "hit literally", "miss completely", "guess"], "a": "describe exactly right"},
+{"q": "Hold the baby means?", "o": ["take unwanted responsibility", "protect child", "lift object", "ignore problem"], "a": "take unwanted responsibility"},
+{"q": "Hold good means?", "o": ["remain binding", "fail", "disappear", "change"], "a": "remain binding"},
+{"q": "Hold the olive branch means?", "o": ["bear symbol of peace", "fight", "ignore", "criticize"], "a": "bear symbol of peace"},
+{"q": "Hold the fort means?", "o": ["defend", "attack", "relax", "leave"], "a": "defend"},
+{"q": "Hold the scale even means?", "o": ["make justice", "cheat", "ignore", "delay"], "a": "make justice"},
+{"q": "Hold water means?", "o": ["bear examination", "float", "leak", "fail"], "a": "bear examination"},
+{"q": "Hole and corner means?", "o": ["secret", "public", "obvious", "open"], "a": "secret"},
+{"q": "House of cards means?", "o": ["insecure things", "strong building", "stable plan", "safe system"], "a": "insecure things"},
+{"q": "Household word means?", "o": ["familiar name", "strange name", "secret name", "forgotten name"], "a": "familiar name"},
+{"q": "Hue and cry means?", "o": ["loud outcry", "silent protest", "secret plan", "hidden complaint"], "a": "loud outcry"},
+{"q": "Hush money means?", "o": ["bribe", "gift", "reward", "penalty"], "a": "bribe"},
+{"q": "Ifs and buts means?", "o": ["doubtful", "certain", "easy", "quick"], "a": "doubtful"},
+{"q": "Ill at ease means?", "o": ["anxious", "happy", "relaxed", "confident"], "a": "anxious"},
+{"q": "In a fix means?", "o": ["in a difficult position", "easy", "safe", "relaxed"], "a": "in a difficult position"},
+{"q": "In a hurry means?", "o": ["very quickly", "slowly", "gradually", "late"], "a": "very quickly"},
+{"q": "In a mess means?", "o": ["in disorder", "organized", "neat", "clean"], "a": "in disorder"},
+{"q": "In a word means?", "o": ["briefly", "extensively", "longly", "loudly"], "a": "briefly"},
+{"q": "In a nutshell means?", "o": ["very briefly", "detailed", "longly", "loudly"], "a": "very briefly"}
+];
+
+    let page = 0;
+    const questionsPerPage = 50;
+    const userAnswers = [];
+    const correctAnswers = [];
+
+    const qText = document.getElementById('questionText');
+    const oBox = document.getElementById('optionsBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    let totalTime = 1800;
+    const totalTimer = setInterval(() => {
+      totalTime--;
+      const minutes = Math.floor(totalTime / 60);
+      const seconds = totalTime % 60;
+      timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (totalTime <= 0) {
+        clearInterval(totalTimer);
+        showFinalResult();
+      }
+    }, 1000);
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      oBox.innerHTML = "";
+      currentSelections = [];
+
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const shuffled = [...q.o].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('single-question');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+
+            const answered = document.createElement("div");
+            answered.className = "answered-mark";
+            answered.innerText = "✔ উত্তর দেওয়া হয়েছে";
+            qDiv.appendChild(answered);
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      if ((page + 1) * questionsPerPage >= quiz.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline";
+      } else {
+        nextBtn.style.display = "inline";
+        submitBtn.style.display = "none";
+      }
+    }
+
+    function handleNext() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      page++;
+      showPage();
+    }
+
+    function showFinalResult() {
+      qText.innerHTML = '';
+      oBox.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      let score = 0;
+      let summary = "<h3>ফলাফল</h3><ul>";
+      quiz.forEach((q, i) => {
+        const userAns = userAnswers[i];
+        const correct = q.a;
+        const isCorrect = userAns === correct;
+        if (isCorrect) score++;
+        summary += `<li>${i + 1}. ${q.q}<br>
+          আপনার উত্তর: <span style="color:${isCorrect ? 'green' : 'red'}">${userAns || 'উত্তর দেননি'}</span><br>
+          সঠিক উত্তর: <strong>${correct}</strong>
+          </li><br>`;
+      });
+      summary += "</ul>";
+
+      let level = score >= 20 ? "Advanced"
+                : score >= 12 ? "Intermediate"
+                : "Basic";
+
+      result.innerHTML = `আপনার স্কোর: <strong>${score}/${quiz.length}</strong><br>লেভেল: <strong>${level}</strong><br><br>${summary}`;
+    }
+
+    nextBtn.onclick = handleNext;
+
+    submitBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      clearInterval(totalTimer);
+      showFinalResult();
+    };
+
+    showPage();
+  </script>
+</body>
+</html>
